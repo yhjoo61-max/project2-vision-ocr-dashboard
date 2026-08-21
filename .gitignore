@@ -1,0 +1,24 @@
+# Virtual Environment
+.venv/
+venv/
+ENV/
+env/
+
+# Python Cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Operating System
+.DS_Store
+Thumbs.db
+
+# IDEs and Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Project OCR Raw Preprocessed (배포 패키지를 가볍게 하고 실습 유지를 위함)
+# 단, 원본 data 및 processed 엑셀 장표 등은 형상 관리를 위해 정상 포함시킵니다.

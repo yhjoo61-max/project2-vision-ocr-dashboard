@@ -1,0 +1,25 @@
+==================================================
+      DATA & IMAGE VALIDATION REPORT
+==================================================
+
+- Total rows in CSV: 240
+- Unique record_ids: 240
+- Duplicate record_id count: 0
+- Missing images count: 0
+- Invalid extension count: 0
+
+1. Duplicate record_ids
+--------------------------------------------------
+No duplicate record_ids found. [OK]
+
+2. Missing Images
+--------------------------------------------------
+All referenced image files exist. [OK]
+
+3. Invalid Extensions
+--------------------------------------------------
+All images have valid extensions (.jpg, .jpeg, .png). [OK]
+
+==================================================
+                  End of Report
+==================================================

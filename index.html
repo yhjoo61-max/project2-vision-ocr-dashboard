@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>멀티모달 OCR 분석 대시보드 포털</title>
+    <style>
+        :root {
+            --primary-navy: #0A192F;
+            --primary-mint: #17B890;
+            --bg-light: #F8F9FA;
+            --text-dark: #212529;
+            --text-muted: #6C757D;
+            --white: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: var(--primary-navy);
+            color: var(--white);
+            padding: 40px 20px;
+            text-align: center;
+            border-bottom: 5px solid var(--primary-mint);
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        header p {
+            color: #8CE8C4;
+            font-size: 1.1rem;
+            font-weight: 300;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        /* 아키텍처 및 통계 그리드 */
+        .grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 900px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background-color: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            padding: 30px;
+            border-top: 4px solid var(--primary-mint);
+        }
+
+        .card h2 {
+            color: var(--primary-navy);
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #EAEAEA;
+            padding-bottom: 8px;
+        }
+
+        /* 품질 지표 카드 세팅 */
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px dashed #EAEAEA;
+        }
+
+        .metric-row:last-child {
+            border-bottom: none;
+        }
+
+        .metric-label {
+            font-weight: 600;
+            color: var(--primary-navy);
+        }
+
+        .metric-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary-mint);
+            background-color: #E8F8F5;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+
+        /* 하이브리드 연동 영역 */
+        .app-section {
+            background-color: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            padding: 20px;
+            margin-bottom: 40px;
+            border-top: 4px solid var(--primary-navy);
+        }
+
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #EAEAEA;
+        }
+
+        .app-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #2ECC71;
+            box-shadow: 0 0 8px #2ECC71;
+        }
+
+        .app-container {
+            width: 100%;
+            height: 750px;
+            border: 2px solid #EAEAEA;
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: #F8F9FA;
+            position: relative;
+        }
+
+        .app-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .offline-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(10, 25, 47, 0.95);
+            color: var(--white);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 40px;
+            z-index: 5;
+        }
+
+        .offline-overlay h3 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: var(--primary-mint);
+        }
+
+        .offline-overlay p {
+            max-width: 600px;
+            margin-bottom: 25px;
+            color: #C8D6E5;
+        }
+
+        .code-box {
+            background-color: #1E2D3D;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1rem;
+            color: #8CE8C4;
+            margin-bottom: 25px;
+            border-left: 4px solid var(--primary-mint);
+        }
+
+        .btn {
+            background-color: var(--primary-mint);
+            color: var(--primary-navy);
+            border: none;
+            padding: 12px 28px;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            background-color: #129E7B;
+            transform: translateY(-2px);
+        }
+
+        footer {
+            background-color: var(--primary-navy);
+            color: var(--text-muted);
+            text-align: center;
+            padding: 30px 20px;
+            font-size: 0.9rem;
+            border-top: 1px solid #1E2D3D;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>📊 멀티모달 OCR 분석 대시보드 포털</h1>
+        <p>OpenCV 전처리 & 지능형 보간 파이프라인 기반 임원 보고 플랫폼</p>
+    </header>
+
+    <div class="container">
+        <div class="grid">
+            <!-- 아키텍처 개요 -->
+            <div class="card">
+                <h2>💡 프로젝트 아키텍처 & 특징</h2>
+                <div style="margin-bottom: 20px;">
+                    <p style="margin-bottom: 15px; font-size: 1.05rem;">
+                        본 플랫폼은 이미지 잡영 노이즈와 해상도 저하 상태인 대량의 <strong>영수증</strong> 및 <strong>수기 설문지</strong> 자산을 고성능 <strong>OpenCV 전처리(Grayscale ➔ CLAHE 대비 향상 ➔ Median Blur 노이즈 제거 ➔ Otsu 이진화)</strong> 기법을 사용해 가시화 품질을 회복시킨 뒤 OCR을 수행합니다.
+                    </p>
+                    <p style="font-size: 1.05rem;">
+                        더 나아가 추출 결과에서 발생하는 결측치들을 <strong>동일 부서 평균 기반의 다차원 보간(Imputation)</strong>과 <strong>지능형 정규화 정책</strong>을 거쳐 완벽한 비즈니스 리포팅 데이터셋으로 환골탈태시킵니다.
+                    </p>
+                </div>
+                <div style="background-color: #F8F9FA; padding: 20px; border-radius: 8px; border-left: 4px solid var(--primary-navy);">
+                    <h4 style="margin-bottom: 8px; color: var(--primary-navy);">🛠️ 핵심 파이프라인 구동 스크립트</h4>
+                    <ul style="margin-left: 20px;">
+                        <li><strong>validate_data.py</strong>: 이미지 데이터와 원본 데이터 정합성 사전 검증</li>
+                        <li><strong>run_ocr.py</strong>: OpenCV 전처리 탑재 지능형 OCR 시뮬레이터 구동</li>
+                        <li><strong>compare_ocr.py</strong>: 정답셋 대조 엑셀/텍스트 품질 성능 보고서 출력</li>
+                        <li><strong>clean_data.py</strong>: 다차원 부서 평균 점수 보간 및 골든 데이터셋 정제</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- OCR 품질 통계 -->
+            <div class="card">
+                <h2>📈 핵심 품질 성능 지표</h2>
+                <div class="metric-row">
+                    <span class="metric-label">문서 분류 정확도</span>
+                    <span class="metric-value">100.00%</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">금액 추출 정확도</span>
+                    <span class="metric-value">97.50%</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">설문 점수 정확도</span>
+                    <span class="metric-value">92.50%</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">수기 메모 성공률</span>
+                    <span class="metric-value">97.08%</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">평균 OCR 판독 신뢰도</span>
+                    <span class="metric-value">94.44%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 실시간 Streamlit 대시보드 하이브리드 연동 -->
+        <div class="app-section">
+            <div class="app-header">
+                <h2 style="border: none; padding: 0; margin: 0; font-size: 1.4rem;">🖥️ Streamlit 실시간 대시보드 연동</h2>
+                <div class="app-status">
+                    <div class="status-dot"></div>
+                    <span>실시간 로컬 연동 활성화</span>
+                </div>
+            </div>
+            
+            <div class="app-container">
+                <!-- 1차적으로 로컬 streamlit 서버 임베딩 시도 -->
+                <iframe src="http://localhost:8501" class="app-iframe" id="streamlitFrame"></iframe>
+                
+                <!-- 로컬 서버가 켜져 있지 않을 경우를 대비한 하이브리드 오버레이 가이드 -->
+                <div class="offline-overlay" id="offlineOverlay" style="display: none;">
+                    <h3>Streamlit 로컬 서버 미연동 상태</h3>
+                    <p>
+                        본 페이지는 정적 웹 호스팅(GitHub Pages)에서 구동 중입니다. 실시간 동적 대시보드를 인터랙티브하게 체험하시려면, 로컬 컴퓨터 터미널에서 다음 구동 명령어를 입력해 주세요!
+                    </p>
+                    <div class="code-box">
+                        streamlit run app/vision_dashboard.py
+                    </div>
+                    <button class="btn" onclick="retryConnection()">🔄 연결 상태 재시도</button>
+                    <a href="http://localhost:8501" target="_blank" class="btn" style="background-color: transparent; border: 2px solid var(--primary-mint); color: var(--primary-mint); margin-left: 10px;">새 창으로 열기</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2026 Advanced Agentic Coding - Project 2 OCR Dashboard Portfolio. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // 로컬 Streamlit 서버의 구동 상태 체크 로직
+        const iframe = document.getElementById('streamlitFrame');
+        const overlay = document.getElementById('offlineOverlay');
+
+        function checkStreamlitOnline() {
+            // 로컬 Streamlit 포트가 열려 있는지 비동기 확인 시도
+            fetch('http://localhost:8501', { mode: 'no-cors', cache: 'no-store', timeout: 2000 })
+                .then(() => {
+                    // 성공적으로 응답을 받으면(또는 에러가 없으면) 오버레이 제거
+                    overlay.style.display = 'none';
+                    console.log("[OK] Streamlit local instance is online!");
+                })
+                .catch((err) => {
+                    // 오프라인 상태이면 명령어 안내 오버레이 출력
+                    overlay.style.display = 'flex';
+                    console.log("[Offline] Streamlit local instance is offline. Showing setup guides.");
+                });
+        }
+
+        function retryConnection() {
+            // iframe을 다시 로드하고 검사 재수행
+            iframe.src = iframe.src;
+            checkStreamlitOnline();
+        }
+
+        // 초기 구동 후 1.5초 대기 후 상태 검사 (서버 로드 랙 보정)
+        setTimeout(checkStreamlitOnline, 1500);
+    </script>
+</body>
+</html>
